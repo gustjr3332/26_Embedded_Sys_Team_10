@@ -355,6 +355,28 @@ ros2 launch tb3_team10 robot.launch.py   # 실물 bringup, SBC에서 실행
 - Nav2 실행 중에는 텔레옵을 끈다(`/cmd_vel` 충돌).
 - 실물 주행은 바닥에서만 한다. Nav2는 목표를 찍자마자 움직이니 주변을 먼저 비운다.
 
+## 문제 해결 기록
+
+### 2026-11-17 실물 bringup
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| `opencr_ld_shell_arm: cannot execute: required file not found` | 업로드 도구가 32비트 ARM 실행 파일인데 64비트 Ubuntu에 armhf 로더가 없음 | `sudo dpkg --add-architecture armhf && sudo apt install libc6:armhf` 후 업로드 |
+| `ros-jazzy-ros-base` 설치 시 liblz4-dev, libzstd-dev unmet dependencies | `/etc/apt/sources.list.d/ubuntu.sources`에 `noble-updates`가 없음 | `Suites: noble` 줄을 `Suites: noble noble-updates noble-backports`로 수정 |
+| 라이다는 도는데 `/scan`이 0건, 드라이버 로그에 `lidar stuck` 반복 | 라이다가 LDS-03이 아니라 LDS-02(LD08)인데 `coin_d4_driver`를 씀. 230400bps로는 깨진 값, 115200bps로 읽으면 `54 2C` 헤더 패킷이 나옴 | `ld08_driver`를 빌드하고 `LDS_MODEL=LDS-02` |
+| 드라이버 로그 `Failed to open lidar port` | 케이블을 다시 꽂은 뒤 `/dev/tb3_lidar`가 `ttyUSB0`가 아니라 `bus/usb/...`에 붙음. ROBOTIS udev 규칙에 장치 종류 조건이 없음 | 규칙 줄 앞에 `KERNEL=="ttyUSB*"` 추가(A5 5번) |
+| PC에서 파이 토픽이 안 보임(ping은 됨) | iptime Wi-Fi에서 PC와 파이 사이 멀티캐스트가 양방향 모두 안 넘어감 | `scripts/cyclonedds.xml`에 `Peer address="192.168.0.210"`, `AllowMulticast`를 `spdp`로 |
+
+### 2026-11-24 자율 매핑, 파이 부팅 실패
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| `wander.py`를 Ctrl+C로 꺼도 로봇이 계속 돎 | rclpy 기본 SIGINT 핸들러가 컨텍스트를 먼저 꺼서 마지막 정지 명령이 발행되지 않음. 터틀봇은 마지막 `/cmd_vel`을 유지함 | `rclpy.init(..., signal_handler_options=SignalHandlerOptions.NO)`로 KeyboardInterrupt를 직접 받아 정지 명령을 보냄. 급할 때는 `ros2 topic pub --once /cmd_vel geometry_msgs/msg/TwistStamped "{}"` |
+| Nav2 Goal을 줘도 주행하지 않음 | 확인 못 함. 그 시점 PC가 학교망(sejong)에 붙어 있었고, 파이·PC 시계 차이가 `collision_monitor`의 `scan.source_timeout: 0.2`를 넘었을 가능성도 있음 | 다음 실습에서 Wi-Fi, 시계 차이, Nav2 로그 확인 |
+| `ssh`가 `No route to host`, 파이 PWR(빨강)만 켜지고 ACT(초록)는 꺼짐 | 04:04 자동 업데이트(unattended-upgrades)가 부팅 파티션을 쓰던 중 전원이 끊겨 `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, overlays 등 322개 파일이 0바이트가 되고 FAT도 손상됨 | SD를 PC에 꽂고 관리자 PowerShell에서 `chkdsk D: /f`. `chkdsk`가 손상된 `.bak` 백업도 지워서, Ubuntu ports에서 `linux-firmware-raspi 12-0ubuntu1.1`과 `linux-modules-6.8.0-1068-raspi`를 받아 같은 이름 파일로 채움(남아 있던 `start4.elf` 해시와 옛 백업 크기로 버전 일치 확인) |
+
+부팅 실패 재발을 막으려면 시연 전까지 파이에서 `sudo systemctl disable --now unattended-upgrades`로 자동 업데이트를 끄고, 복구 후 `sudo dpkg --configure -a`로 중단된 업데이트를 마무리한다. 배터리가 낮을 때는 SMPS 어댑터로 전원을 준다.
+
 ## 변경 메모
 
 2026-10-13에 ROBOTIS e-Manual(Jazzy 탭)과 공식 Quick Start PDF(Rev.10)를 기준으로 고쳤다. 기존 내용과 다른 점은 다음과 같다.
