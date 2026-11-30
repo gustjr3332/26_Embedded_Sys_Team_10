@@ -14,45 +14,35 @@ source scripts/env.sh
 colcon build && source install/setup.bash
 ```
 
-## 시뮬레이션에서 SLAM으로 지도 만들기
-새 터미널을 열 때마다 `cd ~/tb3 && source scripts/env.sh`부터 실행한다.
+## wander로 SLAM 자율 매핑
+`scripts/wander.py`가 라이다만 보고 장애물을 피하며 돌아다니는 동안 Cartographer가 지도를 그린다. 키보드로 조종할 필요가 없다. 실습장 지도(`src/tb3_team10/maps/lab.*`)도 이 방법으로 만들었다.
 
-터미널 1에서 Gazebo를 띄운다. turtlebot3_world에 버거가 나타나면 된다.
-```bash
-cd ~/tb3 && source scripts/env.sh
-LIBGL_ALWAYS_SOFTWARE=1 GZ_IP=127.0.0.1 ros2 launch tb3_team10 sim.launch.py
-```
-앞의 두 환경변수는 WSL2에서 Gazebo GUI가 segfault로 죽는 문제를 피하려고 넣었다. 일반 Ubuntu에서는 빼도 된다.
+새 터미널을 열 때마다 `cd ~/tb3 && source scripts/env.sh`부터 실행한다. 시뮬과 실물은 아래 표의 명령만 다르다.
 
-터미널 2에서 Cartographer SLAM을 실행한다. RViz가 뜨고 라이다 스캔으로 지도가 그려지기 시작한다.
-```bash
-cd ~/tb3 && source scripts/env.sh
-ros2 launch tb3_team10 slam.launch.py
-```
+| 터미널 | 시뮬레이션 | 실물 로봇 |
+|---|---|---|
+| 1. 로봇 | `LIBGL_ALWAYS_SOFTWARE=1 GZ_IP=127.0.0.1 ros2 launch tb3_team10 sim.launch.py` | SBC에 SSH 접속 후 `ros2 launch turtlebot3_bringup robot.launch.py` |
+| 2. SLAM (RViz가 같이 뜬다) | `ros2 launch tb3_team10 slam.launch.py` | `ros2 launch tb3_team10 slam.launch.py use_sim_time:=False` |
+| 3. 자율 매핑 (300초) | `python3 scripts/wander.py 300 --ros-args -p use_sim_time:=true` | `python3 scripts/wander.py 300` |
 
-지도를 채우려면 로봇을 움직여야 한다. 터미널 3에서 키보드로 조종하거나(`w`/`x` 전진·후진, `a`/`d` 회전, `s` 정지) 자동 주행 스크립트를 돌린다.
-```bash
-cd ~/tb3 && source scripts/env.sh
-ros2 run turtlebot3_teleop teleop_keyboard
-# 또는 300초 동안 장애물을 피하며 돌아다니기
-python3 scripts/wander.py 300
-```
+- 시뮬의 두 환경변수는 WSL2에서 Gazebo GUI가 segfault로 죽는 문제를 피하려고 넣었다. 일반 Ubuntu에서는 빼도 된다.
+- wander는 전방 0.40m 안에 물체가 있으면 넓은 쪽으로 돌고, 옆이 0.25m 안이면 비켜 간다. 정한 시간이 지나거나 Ctrl+C를 누르면 정지 명령을 보내고 끝난다. 스캔이 0.5초 넘게 끊겨도 멈춘다.
+- 실물은 바닥에서만 돌린다. 라이다는 책상 끝 낭떠러지를 보지 못한다. 그래도 로봇이 계속 움직이면 `ros2 topic pub --once /cmd_vel geometry_msgs/msg/TwistStamped "{}"`로 세운다.
+- 구석이 덜 그려졌으면 wander를 한 번 더 돌리거나 텔레옵(`ros2 run turtlebot3_teleop teleop_keyboard`)으로 채운다. 둘을 동시에 켜지 않는다.
 
-RViz에서 벽이 빈틈없이 이어지면 같은 터미널에서 지도를 저장한다. `~/map.pgm`과 `~/map.yaml`이 생긴다.
+RViz에서 벽이 빈틈없이 이어지면 터미널 3에서 지도를 저장한다. SLAM(터미널 2)은 저장이 끝날 때까지 켜 둔다. `~/map.pgm`과 `~/map.yaml`이 생긴다.
 ```bash
 ros2 run nav2_map_server map_saver_cli -f ~/map
 ```
 팀에서 같이 쓸 지도는 `src/tb3_team10/maps/`에 복사한다.
 
-실물 로봇에서는 터미널 1 대신 SBC에서 `ros2 launch tb3_team10 robot.launch.py`를 실행하고, SLAM에 `use_sim_time:=False`를 붙인다.
-
 ## Nav2 자율주행
-SLAM을 끈 뒤 실행한다. 둘을 동시에 켜지 않는다.
+wander와 SLAM을 끈 뒤 터미널 2에서 실행한다. 실물은 `use_sim_time:=False`를 붙인다.
 ```bash
 ros2 launch tb3_team10 nav.launch.py                        # 패키지의 maps/map.yaml 사용
 ros2 launch tb3_team10 nav.launch.py map:=$HOME/map.yaml    # 직접 만든 지도 사용
 ```
-RViz에서 2D Pose Estimate로 초기 위치를 찍고 Nav2 Goal로 목표를 찍는다. Nav2가 도는 동안 텔레옵은 끈다(`/cmd_vel` 충돌).
+RViz에서 2D Pose Estimate로 초기 위치를 찍고 Nav2 Goal로 목표를 찍는다. Nav2가 도는 동안 wander와 텔레옵은 끈다. 셋이 모두 `/cmd_vel`에 명령을 보내기 때문이다.
 
 ## 문서
 - 진행 상황과 설치 체크리스트: [docs/SETUP.md](docs/SETUP.md)
