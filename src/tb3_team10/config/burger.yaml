@@ -175,8 +175,8 @@ local_costmap:
       plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        inflation_radius: 0.2  # 기본 0.5. robot_radius 0.1 + 벽 여유 0.1
-        cost_scaling_factor: 5.0
+        inflation_radius: 0.4  # 12/1 테스트에서 벽에 붙어 0.3에서 올림. global(0.45)보다 작게 유지
+        cost_scaling_factor: 3.0
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: true
@@ -263,8 +263,8 @@ global_costmap:
         transform_tolerance: 0.1
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        inflation_radius: 0.2  # 기본 0.5. robot_radius 0.1 + 벽 여유 0.1
-        cost_scaling_factor: 5.0
+        inflation_radius: 0.45  # 12/1 지도(통로 폭 1.1 m, 중앙 여유 0.55 m) 경로 시뮬레이션 최적값
+        cost_scaling_factor: 3.0
       always_send_full_costmap: true
 
 map_server:
