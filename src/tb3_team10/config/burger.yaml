@@ -176,7 +176,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         inflation_radius: 0.4  # 12/1 테스트에서 벽에 붙어 0.3에서 올림. global(0.45)보다 작게 유지
-        cost_scaling_factor: 3.0
+        cost_scaling_factor: 2.5  # 12/8: 3.0보다 비용이 완만히 줄어 지관·벽 여유를 조금 더 둠
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: true
@@ -264,7 +264,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         inflation_radius: 0.45  # 12/1 지도(코스 1.1x1.6 m)와 12/8 시연 트랙 C 지도(1.2x1.6 m) 경로 계산 기준
-        cost_scaling_factor: 3.0
+        cost_scaling_factor: 2.5  # 12/8: 3.0보다 비용이 완만히 줄어 지관·벽 여유를 조금 더 둠
       always_send_full_costmap: true
 
 map_server:
