@@ -24,7 +24,6 @@
 | 항목 | 상태 |
 |---|---|
 | ROS 2 Jazzy (`ros-jazzy-desktop`) | 설치됨 |
-| Node.js 18 (Claude Code 훅용) | 설치됨 |
 | TurtleBot3 패키지 | 설치됨 (apt) |
 | Gazebo Harmonic / ros_gz | 설치됨 |
 | Cartographer / Nav2 | 설치됨 |
@@ -311,13 +310,6 @@ ros2 launch tb3_team10 robot.launch.py   # 실물 bringup, SBC에서 실행
 실물 단계에서는 `use_sim_time`을 붙이지 않는다. 시뮬레이션 launch에는 모두 `use_sim_time:=True`를 붙인다.
 
 ## B4. 진행 체크리스트
-
-### Claude Code 환경
-- [x] 프로젝트 전용 `~/workspace/CLAUDE.md` 작성 (Windows CLAUDE.md import)
-- [x] scout/builder 에이전트 연결 (`~/workspace/.claude/agents/` → Windows 심볼릭 링크)
-- [x] ADHD 모드 always-on (`~/.claude/.i-have-adhd-always`)
-- [x] ponytail 설치, 프로젝트 범위로 활성화
-- [x] Node.js 설치 → 두 SessionStart 훅 직접 실행해 동작 확인
 
 ### 시뮬레이션 (Gazebo)
 - [x] Remote PC 패키지 설치

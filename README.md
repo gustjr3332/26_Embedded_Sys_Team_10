@@ -46,7 +46,6 @@ RViz에서 2D Pose Estimate로 초기 위치를 찍고 Nav2 Goal로 목표를 �
 
 ## 문서
 - 진행 상황과 설치 체크리스트: [docs/SETUP.md](docs/SETUP.md)
-- AI 에이전트 규칙: [docs/AI_AGENT_RULES.md](docs/AI_AGENT_RULES.md)
 
 ## 협업 규칙
 - `main`에 직접 push하지 않는다. `feat/이름-내용` 브랜치를 만들어 PR을 올리고, 상대가 승인하면 merge한다.
