@@ -264,6 +264,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         inflation_radius: 0.45  # 12/1 지도(코스 1.1x1.6 m)와 12/8 시연 트랙 C 지도(1.2x1.6 m) 경로 계산 기준
+        inflation_radius: 0.45  # 12/1 지도(통로 폭 1.1 m, 중앙 여유 0.55 m) 경로 시뮬레이션 최적값
         cost_scaling_factor: 3.0
       always_send_full_costmap: true
 
