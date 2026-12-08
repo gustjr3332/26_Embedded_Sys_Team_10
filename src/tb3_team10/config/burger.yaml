@@ -171,7 +171,7 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.025  # 25cm 이상 틈만 통과하도록 local만 세분화(global은 지도 해상도 0.05를 따름)
-      robot_radius: 0.11  # 0.025 격자에서 25cm 틈은 통과, 22cm 이하는 막힘. 바퀴 끝(0.089)보다 여유를 둬 지관을 스치지 않게 함
+      robot_radius: 0.10  # 12/8: 0.025 격자에서 23cm 틈 통과율 83%(0.11은 18%). 지관 여유는 약 1cm 줄어듦
       plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
