@@ -115,7 +115,7 @@ controller_server:
     goal_checker:
       stateful: true
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.05  # A·B 존 지름 20cm. 0.25면 존 밖 25cm에서도 도착 판정
+      xy_goal_tolerance: 0.1  # A·B 존 지름 20cm(반지름 10cm). 0.25면 존 밖에서도 도착 판정
       yaw_goal_tolerance: 0.25
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
