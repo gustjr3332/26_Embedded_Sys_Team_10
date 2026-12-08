@@ -103,6 +103,20 @@ Burger는 원형이 아니다. base_link(바퀴 축 중심)에서 차체 뒤쪽 
 
 local robot_radius 0.11(해상도 0.025)은 지관 틈이 23 cm면 격자 정렬에 따라 막힌다. 같은 계산에서 23 cm 틈이 열린 비율은 0.11에서 16%, 0.1에서 83%, 0.095에서 98%였고, 25 cm 틈은 각각 84%, 100%, 100%였다.
 
+## 시연 당일 최종 조정 (12/8)
+
+| 위치 | 파라미터 | 이전 | 최종 |
+|---|---|---|---|
+| local_costmap | robot_radius | 0.11 | 0.105 |
+| global_costmap, local_costmap | cost_scaling_factor | 3.0 | 2.5 |
+| controller_server goal_checker | xy_goal_tolerance | 0.25 | 0.1 |
+
+지관 사이 틈이 25 cm 이상인 것을 확인했다. local robot_radius 0.105는 0.025 m 격자에서 25 cm 틈 통과율 94%, 26 cm 이상 100%다. 0.11은 25 cm에서 84%라 낮췄다.
+
+cost_scaling_factor를 2.5로 낮춰 지관과 벽에서 조금 더 떨어지게 했다. 벽에서 0.3 m 지점의 global 비용이 136에서 151로 오른다.
+
+A·B 도착 구역은 지름 20 cm다. goal_checker의 xy_goal_tolerance가 0.25면 구역 밖 25 cm에서도 도착으로 판정하므로 구역 반지름에 맞춰 0.1로 줄였다. 목표는 구역 중앙에 찍는다. 세 값 모두 실물 주행으로는 확인하지 않았다.
+
 ## 바꾸지 않은 값
 
 robot_radius를 0.105로 바꾸자는 의견이 있었지만 그대로 두었다(12/3에 시연 통로 폭 때문에 0.095로 바꿈, 위 절 참고). 해상도 0.05 m 격자에는 벽까지 거리가 0.100 m와 0.105 m 사이인 칸이 없어서 costmap이 똑같이 나온다.
